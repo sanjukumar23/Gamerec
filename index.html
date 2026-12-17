@@ -1,857 +1,632 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GameRec — Private Local Screen Recorder</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            surface: '#0f172a',
-            panel: '#141c2f',
-            card: '#1a243b',
-            accent: '#00f2c3',
-            accentHover: '#00d9af',
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexRec — 2K Gaming Screen Recorder</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font for crisp modern UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        gaming: {
+                            bg: '#09090b',
+                            card: '#121216',
+                            border: '#27272a',
+                            accent: '#6366f1',
+                            accentHover: '#4f46e5',
+                        }
+                    }
+                }
+            }
         }
-      }
-    }
-  </script>
-  <style>
-    body {
-      background-color: #0b1120;
-      background-image: radial-gradient(circle at 50% 0%, #172544 0%, #0b1120 65%);
-      color: #f1f5f9;
-      min-height: 100vh;
-    }
-
-    /* GPU Layer Promotion Hints for smooth UI animations  */
-    .gpu-layer {
-      will-change: transform;
-      transform: translateZ(0);
-    }
-
-    /* Custom Toggle Switch */
-    .toggle-checkbox:checked {
-      right: 0;
-      border-color: #00f2c3;
-    }
-    .toggle-checkbox:checked + .toggle-label {
-      background-color: #00f2c3;
-    }
-
-    @keyframes pulse-ring {
-      0% { transform: scale(0.85); opacity: 0.9; }
-      70% { transform: scale(1.6); opacity: 0; }
-      100% { transform: scale(1.6); opacity: 0; }
-    }
-    .recording-dot::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      background-color: #f43f5e;
-      animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
-    }
-  </style>
+    </script>
+    <style>
+        /* Subtle custom scrollbar and range slider styling */
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: #6366f1;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background: #6366f1;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+    </style>
 </head>
-<body class="font-sans antialiased flex flex-col items-center justify-between p-4 sm:p-6 md:p-8 selection:bg-teal-400 selection:text-slate-900">
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
 
-  <!-- Main App Container -->
-  <div class="w-full max-w-2xl mx-auto flex flex-col gap-5 gpu-layer">
+    <!-- Top Navigation / Header -->
+    <header class="w-full border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight text-white leading-none">ApexRec</h1>
+                    <p class="text-[11px] text-zinc-400 mt-0.5 font-medium">High-Bitrate 2K Capture Engine</p>
+                </div>
+            </div>
 
-    <!-- Header -->
-    <header class="flex flex-wrap items-center justify-between gap-3 bg-panel/90 backdrop-blur border border-slate-700/60 rounded-2xl px-5 py-4 shadow-lg">
-      <div class="flex items-center gap-3">
-        <!-- Inline SVG Logo -->
-        <div class="w-10 h-10 rounded-xl bg-teal-400/10 border border-teal-400/30 flex items-center justify-center text-accent shadow-inner">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="2" y="4" width="15" height="16" rx="3" stroke="currentColor"/>
-            <path d="M17 10l5-3v10l-5-3v-4z" stroke="currentColor" stroke-linejoin="round"/>
-            <circle cx="9.5" cy="12" r="2.5" fill="currentColor" stroke="none"/>
-          </svg>
+            <!-- Detected Codec Badge -->
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline text-xs text-zinc-500 font-medium">Active Codec:</span>
+                <span id="codecBadge" class="px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-zinc-900 border border-zinc-800 text-emerald-400">
+                    Detecting...
+                </span>
+            </div>
         </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-none">GameRec</h1>
-          <p class="text-[11px] sm:text-xs text-slate-400 mt-1">100% Local • IndexedDB • Edge Optimized</p>
-        </div>
-      </div>
-
-      <!-- Badges -->
-      <div class="flex items-center gap-2">
-        <span id="systemAudioBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
-          </svg>
-          System Audio Ready
-        </span>
-      </div>
     </header>
 
-    <!-- Primary Control Panel -->
-    <main class="bg-panel/95 backdrop-blur border border-slate-700/60 rounded-2xl p-5 sm:p-6 shadow-2xl flex flex-col gap-5 gpu-layer">
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
-      <!-- Status Pill & Metrics Row -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div id="statusPill" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-semibold tracking-wide text-teal-300 gpu-layer">
-          <span id="statusDot" class="relative w-2.5 h-2.5 rounded-full bg-teal-400"></span>
-          <span id="statusText">READY TO RECORD</span>
-        </div>
-
-        <!-- Timer & Size Readout -->
-        <div class="flex items-center gap-4 text-xs sm:text-sm font-mono bg-slate-900/70 border border-slate-700/50 rounded-xl px-4 py-2">
-          <div class="flex items-center gap-1.5 text-slate-300" title="Recording Duration">
-            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>
-            </svg>
-            <span id="timerDisplay">00:00</span>
-          </div>
-          <span class="text-slate-700">|</span>
-          <div class="flex items-center gap-1.5 text-slate-300" title="Estimated Saved Size in IndexedDB">
-            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 3.582 3 8 3s8-1 8-3V7M4 7c0 2 3.582 3 8 3s8-1 8-3M4 7c0-2 3.582-3 8-3s8 1 8 3"/>
-            </svg>
-            <span id="sizeDisplay">0.00 MB</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Inline Message Box (Error / Info feedback, never alert()) -->
-      <div id="messageBox" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border flex items-start gap-2.5">
-        <span id="messageIcon" class="mt-0.5 shrink-0"></span>
-        <span id="messageText" class="flex-1"></span>
-        <button id="dismissMessage" class="text-slate-400 hover:text-white ml-2" aria-label="Dismiss">&times;</button>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button id="startBtn"
-          class="gpu-layer w-full py-4 px-5 rounded-xl font-bold text-sm sm:text-base tracking-wide text-slate-950 bg-gradient-to-r from-[#00f2c3] to-[#00d4ff] hover:brightness-110 active:scale-[0.98] transition-all shadow-[0_0_25px_rgba(0,242,195,0.25)] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2.5">
-          <span class="w-3.5 h-3.5 rounded-full border-2 border-slate-950 flex items-center justify-center">
-            <span class="w-1.5 h-1.5 rounded-full bg-slate-950"></span>
-          </span>
-          START RECORDING
-        </button>
-
-        <button id="stopBtn" disabled
-          class="gpu-layer w-full py-4 px-5 rounded-xl font-bold text-sm sm:text-base tracking-wide text-white bg-slate-800 border border-slate-700 hover:bg-rose-600 hover:border-rose-500 active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-800 disabled:hover:border-slate-700 flex items-center justify-center gap-2.5">
-          <span class="w-3 h-3 rounded-sm bg-current"></span>
-          STOP RECORDING
-        </button>
-      </div>
-
-      <button id="downloadBtn" disabled
-        class="gpu-layer w-full py-3.5 px-5 rounded-xl font-semibold text-sm text-slate-200 bg-card border border-slate-700/80 hover:bg-slate-700/70 hover:text-white active:scale-[0.99] transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
-        </svg>
-        <span id="downloadBtnText">DOWNLOAD LAST CLIP</span>
-      </button>
-
-      <!-- Settings Section -->
-      <div class="flex flex-col gap-3 pt-1">
-
-        <!-- Target Frame Rate Selector -->
-        <div class="bg-card/80 border border-slate-700/60 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-teal-400">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" d="M7 9h2m-2 4h2m4-4h4m-4 4h4"/>
-              </svg>
+        <!-- Notification / Error Banner (Replaces alert()) -->
+        <div id="statusBanner" class="hidden mb-6 rounded-xl border px-4 py-3 text-sm flex items-start gap-3 transition-all duration-200">
+            <svg id="statusIcon" class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"></svg>
+            <div class="flex-1">
+                <p id="statusMessage" class="font-medium"></p>
             </div>
-            <div>
-              <p class="text-sm font-semibold text-white">Target Frame Rate</p>
-              <p class="text-xs text-slate-400">Uses <code class="text-teal-300">ideal</code> constraint (no hard drop-outs)</p>
-            </div>
-          </div>
-
-          <div class="flex items-center bg-slate-900/80 p-1 rounded-lg border border-slate-700/70 self-start sm:self-auto">
-            <button type="button" data-fps="60" class="fps-btn px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all bg-teal-400/20 text-teal-300 border border-teal-400/40">
-              60 FPS (Ideal)
+            <button id="dismissBanner" class="text-zinc-400 hover:text-white transition-colors p-0.5 rounded-lg">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
             </button>
-            <button type="button" data-fps="30" class="fps-btn px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
-              30 FPS
-            </button>
-          </div>
         </div>
 
-        <!-- Audio & Hardware Status Cards Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- System Audio Card -->
-          <div class="bg-emerald-950/25 border border-emerald-500/25 rounded-xl p-4 flex items-start gap-3">
-            <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M11 5L6 9H2v6h4l5 4V5z"/>
-            </svg>
-            <div>
-              <p class="text-xs sm:text-sm font-semibold text-emerald-300">System Audio Only</p>
-              <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-relaxed">
-                Captures in-game/Windows audio directly. Remember to check <strong>"Share system audio"</strong> in the browser prompt.
-              </p>
-            </div>
-          </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-          <!-- GPU Hint Card -->
-          <div class="bg-card/80 border border-slate-700/60 rounded-xl p-4 flex items-start gap-3">
-            <svg class="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
-            </svg>
-            <div>
-              <p class="text-xs sm:text-sm font-semibold text-slate-200">Hardware Accelerated</p>
-              <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-relaxed">
-                GPU compositor hints active. No embedded video preview to keep RAM &amp; CPU overhead minimal.
-              </p>
+            <!-- Left Column: Live Video Preview & Status Bar (8 cols on desktop) -->
+            <div class="lg:col-span-8 flex flex-col gap-4">
+
+                <!-- 16:9 Live Preview Container -->
+                <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800/90 shadow-2xl">
+                    <!-- Placeholder UI before recording starts -->
+                    <div id="previewPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-zinc-900 via-zinc-950 to-black">
+                        <div class="w-16 h-16 rounded-2xl bg-zinc-900/90 border border-zinc-800 flex items-center justify-center mb-4 shadow-inner">
+                            <svg class="w-8 h-8 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <h2 class="text-lg font-semibold text-zinc-200">Ready for High-Action Capture</h2>
+                        <p class="text-sm text-zinc-500 max-w-md mt-1.5">
+                            Click <span class="text-zinc-300 font-medium">Start Recording</span> below to select a game window, tab, or full screen. Bitrate is locked to prevent quality throttling.
+                        </p>
+                    </div>
+
+                    <!-- Live Video Element -->
+                    <video id="livePreview" autoplay muted playsinline class="w-full h-full object-contain hidden"></video>
+
+                    <!-- Top-Left Live Recording Pill Overlay -->
+                    <div id="liveBadge" class="hidden absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-red-500/30 text-xs font-semibold text-white">
+                        <span id="liveDot" class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                        <span id="liveText">REC</span>
+                    </div>
+                </div>
+
+                <!-- Live Recording Status Bar -->
+                <div class="rounded-2xl bg-gaming-card border border-zinc-800/80 p-4 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+                    <div class="flex flex-wrap items-center gap-5 sm:gap-7">
+                        <!-- Status Dot & State -->
+                        <div class="flex items-center gap-2.5">
+                            <span id="statusDot" class="w-3 h-3 rounded-full bg-zinc-600 transition-colors"></span>
+                            <div>
+                                <p class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Status</p>
+                                <p id="recorderState" class="text-sm font-semibold text-zinc-200">Idle</p>
+                            </div>
+                        </div>
+
+                        <!-- Elapsed Timer -->
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Duration</p>
+                            <p id="elapsedTimer" class="text-sm font-mono font-semibold text-white">00:00:00</p>
+                        </div>
+
+                        <!-- Live Recorded Size -->
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Recorded Size</p>
+                            <p id="recordedSize" class="text-sm font-mono font-semibold text-indigo-400">0.00 MB</p>
+                        </div>
+                    </div>
+
+                    <!-- Current Target Settings Summary -->
+                    <div class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300" id="targetSummary">
+                        2560×1440 • 60 FPS • 18 Mbps
+                    </div>
+                </div>
+
+                <!-- Primary Action Buttons Row -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <button id="startBtn" class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-semibold text-sm shadow-lg shadow-indigo-600/20 transition-all cursor-pointer">
+                        <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                        Start Recording
+                    </button>
+
+                    <button id="pauseBtn" disabled class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-100 font-semibold text-sm border border-zinc-700/80 transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6" />
+                        </svg>
+                        <span id="pauseBtnText">Pause</span>
+                    </button>
+
+                    <button id="stopBtn" disabled class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-red-600/90 hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-red-600/10 transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <rect x="6" y="6" width="12" height="12" rx="2" />
+                        </svg>
+                        Stop
+                    </button>
+
+                    <button id="downloadBtn" disabled class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-emerald-600/10 transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Download
+                    </button>
+                </div>
             </div>
-          </div>
+
+            <!-- Right Column: Encoding & Capture Control Panel (4 cols on desktop) -->
+            <aside class="lg:col-span-4 rounded-2xl bg-gaming-card border border-zinc-800/80 p-5 sm:p-6 shadow-xl flex flex-col gap-6">
+                <div class="flex items-center justify-between border-b border-zinc-800/80 pb-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-white">Capture Settings</h2>
+                        <p class="text-xs text-zinc-400 mt-0.5">Locked constraints for zero throttling</p>
+                    </div>
+                    <svg class="w-5 h-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                    </svg>
+                </div>
+
+                <!-- Resolution Selector -->
+                <div class="space-y-2">
+                    <label for="resolutionSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        Resolution Cap
+                    </label>
+                    <select id="resolutionSelect" class="w-full rounded-xl bg-zinc-900 border border-zinc-700/80 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all cursor-pointer">
+                        <option value="2560x1440" selected>2K QHD — 2560 × 1440 (Recommended)</option>
+                        <option value="1920x1080">Full HD — 1920 × 1080</option>
+                        <option value="1280x720">HD — 1280 × 720</option>
+                    </select>
+                </div>
+
+                <!-- Frame Rate Selector -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        Target Frame Rate
+                    </label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" data-fps="60" class="fps-btn py-2.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-indigo-600/15 border-indigo-500 text-indigo-300">
+                            60 FPS
+                        </button>
+                        <button type="button" data-fps="30" class="fps-btn py-2.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200">
+                            30 FPS
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Target Video Bitrate Slider -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label for="bitrateSlider" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                            Video Bitrate (CBR Target)
+                        </label>
+                        <span id="bitrateValue" class="text-sm font-mono font-bold text-indigo-400">18 Mbps</span>
+                    </div>
+                    <input type="range" id="bitrateSlider" min="5" max="30" step="1" value="18" class="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer">
+                    <div class="flex justify-between text-[11px] font-mono text-zinc-500">
+                        <span>5 Mbps</span>
+                        <span>18 Mbps (2K)</span>
+                        <span>30 Mbps</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 leading-relaxed bg-zinc-900/80 border border-zinc-800/80 rounded-xl p-2.5">
+                        Est. file size: <span id="estSizePerMin" class="text-zinc-200 font-semibold font-mono">~135 MB / min</span>. Prevents the browser from dropping sharpness during intense motion.
+                    </p>
+                </div>
+
+                <!-- Audio Toggles -->
+                <div class="space-y-3 pt-2 border-t border-zinc-800/80">
+                    <span class="block text-xs font-semibold uppercase tracking-wider text-zinc-400">Audio Capture</span>
+
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-zinc-900/70 border border-zinc-800/80 cursor-pointer hover:border-zinc-700 transition-colors">
+                        <div>
+                            <p class="text-sm font-medium text-zinc-200">System / Game Audio</p>
+                            <p class="text-[11px] text-zinc-500">Captures tab or desktop audio</p>
+                        </div>
+                        <input type="checkbox" id="systemAudioToggle" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer">
+                    </label>
+
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-zinc-900/70 border border-zinc-800/80 cursor-pointer hover:border-zinc-700 transition-colors">
+                        <div>
+                            <p class="text-sm font-medium text-zinc-200">Microphone</p>
+                            <p class="text-[11px] text-zinc-500">Overlays voice commentary</p>
+                        </div>
+                        <input type="checkbox" id="micAudioToggle" class="w-4 h-4 accent-indigo-500 rounded cursor-pointer">
+                    </label>
+                </div>
+            </aside>
         </div>
-
-        <!-- Toggles: Mic Input & Instant Download -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Optional Microphone Toggle -->
-          <label for="micToggle" class="cursor-pointer bg-card/80 border border-slate-700/60 rounded-xl p-4 flex items-center justify-between gap-3 hover:border-slate-600 transition-colors">
-            <div class="flex items-center gap-3">
-              <svg class="w-5 h-5 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/>
-              </svg>
-              <div>
-                <p class="text-xs sm:text-sm font-semibold text-white">Include Microphone</p>
-                <p class="text-[11px] text-slate-400">Off by default (mixes via Web Audio)</p>
-              </div>
-            </div>
-            <div class="relative inline-block w-11 h-6 shrink-0 align-middle select-none">
-              <input type="checkbox" id="micToggle" class="sr-only peer" />
-              <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-[#00f2c3] transition-colors"></div>
-              <div class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-5 shadow"></div>
-            </div>
-          </label>
-
-          <!-- Instant Download on Stop Toggle -->
-          <label for="autoDownloadToggle" class="cursor-pointer bg-card/80 border border-slate-700/60 rounded-xl p-4 flex items-center justify-between gap-3 hover:border-slate-600 transition-colors">
-            <div class="flex items-center gap-3">
-              <svg class="w-5 h-5 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
-              </svg>
-              <div>
-                <p class="text-xs sm:text-sm font-semibold text-white">Instant Download</p>
-                <p class="text-[11px] text-slate-400">Off by default (save to list first)</p>
-              </div>
-            </div>
-            <div class="relative inline-block w-11 h-6 shrink-0 align-middle select-none">
-              <input type="checkbox" id="autoDownloadToggle" class="sr-only peer" />
-              <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-[#00f2c3] transition-colors"></div>
-              <div class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-5 shadow"></div>
-            </div>
-          </label>
-        </div>
-
-      </div>
-
-      <!-- Footer micro-note -->
-      <p class="text-center text-[11px] text-slate-500">
-        No server uploads • Chunks buffered safely in IndexedDB • Codec: <span id="codecDisplay" class="text-slate-400 font-mono">auto</span>
-      </p>
     </main>
 
-    <!-- Current Recorded Videos List -->
-    <section class="bg-panel/95 backdrop-blur border border-slate-700/60 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-4 gpu-layer">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <svg class="w-5 h-5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-          </svg>
-          <h2 class="text-sm sm:text-base font-bold text-white">Current Recorded Videos</h2>
-          <span id="clipCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-teal-300 border border-slate-700">0</span>
-        </div>
-        <button id="clearAllClipsBtn" class="hidden text-xs font-medium text-rose-400 hover:text-rose-300 transition-colors px-2.5 py-1 rounded-lg hover:bg-rose-500/10">
-          Clear All
-        </button>
-      </div>
+    <!-- Subtle Footer -->
+    <footer class="w-full border-t border-zinc-900 py-4 text-center text-xs text-zinc-600">
+        Powered by native browser <span class="font-mono text-zinc-500">MediaRecorder API</span> • All processing happens locally on your device.
+    </footer>
 
-      <div id="clipsList" class="flex flex-col gap-2.5">
-        <p id="emptyClipsMsg" class="text-xs sm:text-sm text-slate-500 text-center py-6 border border-dashed border-slate-700/70 rounded-xl">
-          No recorded videos yet. Your finished clips will appear here to save or delete.
-        </p>
-      </div>
-    </section>
+    <!-- Core Screen Recording Logic -->
+    <script>
+        (function () {
+            // --- DOM Element References ---
+            const codecBadge = document.getElementById('codecBadge');
+            const statusBanner = document.getElementById('statusBanner');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusMessage = document.getElementById('statusMessage');
+            const dismissBanner = document.getElementById('dismissBanner');
 
-    <!-- Quick Instructions Card -->
-    <section class="bg-panel/80 border border-slate-700/50 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm">
-      <h2 class="font-semibold text-white mb-2 flex items-center gap-2">
-        <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 16v-4m0-4h.01"/>
-        </svg>
-        Quick Instructions
-      </h2>
-      <ol class="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-slate-400 leading-relaxed">
-        <li><span class="text-teal-300 font-semibold">1.</span> Click <strong class="text-slate-200">Start Recording</strong></li>
-        <li class="text-slate-600">&rarr;</li>
-        <li><span class="text-teal-300 font-semibold">2.</span> Pick Screen/Window &amp; check <strong class="text-slate-200">"Share system audio"</strong></li>
-        <li class="text-slate-600">&rarr;</li>
-        <li><span class="text-teal-300 font-semibold">3.</span> Play</li>
-        <li class="text-slate-600">&rarr;</li>
-        <li><span class="text-teal-300 font-semibold">4.</span> Stop to auto-download</li>
-      </ol>
-    </section>
+            const livePreview = document.getElementById('livePreview');
+            const previewPlaceholder = document.getElementById('previewPlaceholder');
+            const liveBadge = document.getElementById('liveBadge');
+            const liveDot = document.getElementById('liveDot');
+            const liveText = document.getElementById('liveText');
 
-  </div>
+            const statusDot = document.getElementById('statusDot');
+            const recorderState = document.getElementById('recorderState');
+            const elapsedTimer = document.getElementById('elapsedTimer');
+            const recordedSizeEl = document.getElementById('recordedSize');
+            const targetSummary = document.getElementById('targetSummary');
 
-  <script>
-    /**
-     * GameRec — Local Screen Recorder
-     * Uses IndexedDB for chunk storage (every 1000ms) so 100–300+ MB recordings
-     * do not risk exhausting tab RAM or hitting localStorage limits.
-     */
-    (function () {
-      // ---------- IndexedDB Configuration ----------
-      const DB_NAME = 'GameRecDB';
-      const DB_VERSION = 2;
-      const STORE_NAME = 'chunks';
-      const CLIPS_STORE = 'clips';
+            const startBtn = document.getElementById('startBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const pauseBtnText = document.getElementById('pauseBtnText');
+            const stopBtn = document.getElementById('stopBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
 
-      function openDB() {
-        return new Promise((resolve, reject) => {
-          const request = indexedDB.open(DB_NAME, DB_VERSION);
-          request.onupgradeneeded = (event) => {
-            const db = event.target.result;
-            if (!db.objectStoreNames.contains(STORE_NAME)) {
-              db.createObjectStore(STORE_NAME, { autoIncrement: true });
+            const resolutionSelect = document.getElementById('resolutionSelect');
+            const fpsButtons = document.querySelectorAll('.fps-btn');
+            const bitrateSlider = document.getElementById('bitrateSlider');
+            const bitrateValue = document.getElementById('bitrateValue');
+            const estSizePerMin = document.getElementById('estSizePerMin');
+            const systemAudioToggle = document.getElementById('systemAudioToggle');
+            const micAudioToggle = document.getElementById('micAudioToggle');
+
+            // --- Application State ---
+            let selectedFps = 60;
+            let selectedMimeType = '';
+            let mediaRecorder = null;
+            let activeStream = null;
+            let micStream = null;
+            let recordedChunks = [];
+            let totalBytesRecorded = 0;
+            let timerInterval = null;
+            let secondsElapsed = 0;
+            let downloadUrl = null;
+
+            // --- Codec Detection ---
+            function detectBestMimeType() {
+                const candidates = [
+                    'video/webm;codecs=vp9,opus',
+                    'video/webm;codecs=vp8,opus',
+                    'video/webm;codecs=vp9',
+                    'video/webm;codecs=vp8',
+                    'video/webm'
+                ];
+
+                if (typeof MediaRecorder === 'undefined') {
+                    codecBadge.textContent = 'Unsupported';
+                    codecBadge.classList.replace('text-emerald-400', 'text-red-400');
+                    return '';
+                }
+
+                for (const type of candidates) {
+                    if (MediaRecorder.isTypeSupported(type)) {
+                        codecBadge.textContent = type;
+                        return type;
+                    }
+                }
+                codecBadge.textContent = 'Default WebM';
+                return '';
             }
-            if (!db.objectStoreNames.contains(CLIPS_STORE)) {
-              db.createObjectStore(CLIPS_STORE, { keyPath: 'id', autoIncrement: true });
+
+            selectedMimeType = detectBestMimeType();
+
+            // --- UI Helpers ---
+            function showBanner(message, type = 'error') {
+                statusBanner.classList.remove('hidden', 'bg-red-950/60', 'border-red-500/40', 'text-red-200', 'bg-amber-950/60', 'border-amber-500/40', 'text-amber-200', 'bg-emerald-950/60', 'border-emerald-500/40', 'text-emerald-200');
+                if (type === 'error') {
+                    statusBanner.classList.add('bg-red-950/60', 'border-red-500/40', 'text-red-200');
+                    statusIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />';
+                } else if (type === 'warning') {
+                    statusBanner.classList.add('bg-amber-950/60', 'border-amber-500/40', 'text-amber-200');
+                    statusIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />';
+                } else {
+                    statusBanner.classList.add('bg-emerald-950/60', 'border-emerald-500/40', 'text-emerald-200');
+                    statusIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />';
+                }
+                statusMessage.textContent = message;
             }
-          };
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => reject(request.error);
-        });
-      }
 
-      async function saveClipRecord(clip) {
-        const db = await openDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(CLIPS_STORE, 'readwrite');
-          const req = tx.objectStore(CLIPS_STORE).add(clip);
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      async function getAllClips() {
-        const db = await openDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(CLIPS_STORE, 'readonly');
-          const req = tx.objectStore(CLIPS_STORE).getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      async function deleteClipRecord(id) {
-        const db = await openDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(CLIPS_STORE, 'readwrite');
-          tx.objectStore(CLIPS_STORE).delete(id);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
-
-      async function clearAllClipRecords() {
-        const db = await openDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(CLIPS_STORE, 'readwrite');
-          tx.objectStore(CLIPS_STORE).clear();
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
-
-      async function clearChunks() {
-        const db = await openDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).clear();
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
-
-      async function saveChunk(blob) {
-        const db = await openDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).add(blob);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
-
-      async function getAllChunks() {
-        const db = await openDB();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      // ---------- MIME Type Detection ----------
-      function getSupportedMimeType() {
-        const candidates = [
-          'video/webm;codecs=vp9,opus',
-          'video/webm;codecs=vp8,opus',
-          'video/webm'
-        ];
-        for (const mime of candidates) {
-          if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(mime)) {
-            return mime;
-          }
-        }
-        return '';
-      }
-
-      // ---------- DOM Elements ----------
-      const startBtn = document.getElementById('startBtn');
-      const stopBtn = document.getElementById('stopBtn');
-      const downloadBtn = document.getElementById('downloadBtn');
-      const downloadBtnText = document.getElementById('downloadBtnText');
-      const statusPill = document.getElementById('statusPill');
-      const statusDot = document.getElementById('statusDot');
-      const statusText = document.getElementById('statusText');
-      const timerDisplay = document.getElementById('timerDisplay');
-      const sizeDisplay = document.getElementById('sizeDisplay');
-      const codecDisplay = document.getElementById('codecDisplay');
-      const micToggle = document.getElementById('micToggle');
-      const autoDownloadToggle = document.getElementById('autoDownloadToggle');
-      const fpsButtons = document.querySelectorAll('.fps-btn');
-      const messageBox = document.getElementById('messageBox');
-      const messageIcon = document.getElementById('messageIcon');
-      const messageText = document.getElementById('messageText');
-      const dismissMessage = document.getElementById('dismissMessage');
-      const clipsList = document.getElementById('clipsList');
-      const clipCountBadge = document.getElementById('clipCountBadge');
-      const clearAllClipsBtn = document.getElementById('clearAllClipsBtn');
-
-      // ---------- State ----------
-      let selectedFPS = 60;
-      let mediaRecorder = null;
-      let displayStream = null;
-      let micStream = null;
-      let audioContext = null;
-      let timerInterval = null;
-      let startTime = 0;
-      let totalBytes = 0;
-      let lastBlobUrl = null;
-      let lastFilename = '';
-      let activeMimeType = getSupportedMimeType();
-
-      codecDisplay.textContent = activeMimeType || 'default webm';
-
-      // ---------- UI Helpers ----------
-      function showMessage(text, type = 'error') {
-        messageText.textContent = text;
-        messageBox.classList.remove('hidden', 'bg-rose-950/50', 'border-rose-500/40', 'text-rose-200', 'bg-amber-950/50', 'border-amber-500/40', 'text-amber-200', 'bg-emerald-950/50', 'border-emerald-500/40', 'text-emerald-200');
-
-        if (type === 'error') {
-          messageBox.classList.add('bg-rose-950/50', 'border-rose-500/40', 'text-rose-200');
-          messageIcon.textContent = '⚠';
-        } else if (type === 'warning') {
-          messageBox.classList.add('bg-amber-950/50', 'border-amber-500/40', 'text-amber-200');
-          messageIcon.textContent = 'ℹ';
-        } else {
-          messageBox.classList.add('bg-emerald-950/50', 'border-emerald-500/40', 'text-emerald-200');
-          messageIcon.textContent = '✓';
-        }
-      }
-
-      function hideMessage() {
-        messageBox.classList.add('hidden');
-      }
-
-      dismissMessage.addEventListener('click', hideMessage);
-
-      function setStatus(state, label) {
-        statusText.textContent = label;
-        statusDot.className = 'relative w-2.5 h-2.5 rounded-full';
-        statusPill.className = 'inline-flex items-center gap-2.5 px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold tracking-wide gpu-layer';
-
-        if (state === 'recording') {
-          statusDot.classList.add('bg-rose-500', 'recording-dot');
-          statusPill.classList.add('bg-rose-950/60', 'border-rose-500/40', 'text-rose-300');
-        } else if (state === 'saving') {
-          statusDot.classList.add('bg-amber-400', 'animate-pulse');
-          statusPill.classList.add('bg-amber-950/60', 'border-amber-500/40', 'text-amber-300');
-        } else if (state === 'done') {
-          statusDot.classList.add('bg-emerald-400');
-          statusPill.classList.add('bg-emerald-950/60', 'border-emerald-500/40', 'text-emerald-300');
-        } else {
-          statusDot.classList.add('bg-teal-400');
-          statusPill.classList.add('bg-slate-800/90', 'border-slate-700', 'text-teal-300');
-        }
-      }
-
-      function formatTime(ms) {
-        const totalSec = Math.floor(ms / 1000);
-        const h = Math.floor(totalSec / 3600);
-        const m = Math.floor((totalSec % 3600) / 60);
-        const s = totalSec % 60;
-        const pad = (n) => String(n).padStart(2, '0');
-        return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
-      }
-
-      function formatMB(bytes) {
-        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-      }
-
-      function startTimer() {
-        startTime = Date.now();
-        timerDisplay.textContent = '00:00';
-        clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
-          timerDisplay.textContent = formatTime(Date.now() - startTime);
-        }, 500);
-      }
-
-      function stopTimer() {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-
-      // ---------- FPS Selector ----------
-      fpsButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectedFPS = Number(btn.dataset.fps);
-          fpsButtons.forEach((b) => {
-            b.className = 'fps-btn px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all text-slate-400 hover:text-white border border-transparent';
-          });
-          btn.className = 'fps-btn px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all bg-teal-400/20 text-teal-300 border border-teal-400/40';
-        });
-      });
-
-      // ---------- Trigger Download ----------
-      function triggerDownload(url, filename) {
-        const a = document.createElement('a');
-        a.style.display = 'none';
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => document.body.removeChild(a), 150);
-      }
-
-      downloadBtn.addEventListener('click', () => {
-        if (lastBlobUrl) {
-          triggerDownload(lastBlobUrl, lastFilename);
-        }
-      });
-
-      // ---------- Render Saved Clips List ----------
-      async function renderClipsList() {
-        try {
-          const clips = await getAllClips();
-          clipCountBadge.textContent = String(clips.length);
-          clipsList.innerHTML = '';
-
-          if (!clips.length) {
-            clearAllClipsBtn.classList.add('hidden');
-            clipsList.innerHTML = `
-              <p class="text-xs sm:text-sm text-slate-500 text-center py-6 border border-dashed border-slate-700/70 rounded-xl">
-                No recorded videos yet. Your finished clips will appear here to save or delete.
-              </p>
-            `;
-            return;
-          }
-
-          clearAllClipsBtn.classList.remove('hidden');
-
-          // Show newest clips first
-          clips.slice().reverse().forEach((clip) => {
-            const row = document.createElement('div');
-            row.className = 'bg-card/80 border border-slate-700/60 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-600 transition-colors';
-
-            const dateStr = new Date(clip.createdAt).toLocaleString();
-            const sizeStr = formatMB(clip.size);
-
-            row.innerHTML = `
-              <div class="min-w-0 flex-1">
-                <p class="text-xs sm:text-sm font-semibold text-white truncate" title="${clip.name}">${clip.name}</p>
-                <p class="text-[11px] text-slate-400 mt-0.5 font-mono">${clip.duration || '00:00'} • ${sizeStr} • ${dateStr}</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" data-action="save" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-950 bg-[#00f2c3] hover:brightness-110 active:scale-[0.98] transition-all flex items-center gap-1.5">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
-                  </svg>
-                  Save
-                </button>
-                <button type="button" data-action="delete" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-600 hover:text-white active:scale-[0.98] transition-all flex items-center gap-1.5">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"/>
-                  </svg>
-                  Delete
-                </button>
-              </div>
-            `;
-
-            row.querySelector('[data-action="save"]').addEventListener('click', () => {
-              const url = URL.createObjectURL(clip.blob);
-              triggerDownload(url, clip.name);
-              setTimeout(() => URL.revokeObjectURL(url), 5000);
+            dismissBanner.addEventListener('click', () => {
+                statusBanner.classList.add('hidden');
             });
 
-            row.querySelector('[data-action="delete"]').addEventListener('click', async () => {
-              try {
-                await deleteClipRecord(clip.id);
-                await renderClipsList();
-                showMessage(`Deleted "${clip.name}".`, 'warning');
-              } catch (err) {
-                showMessage('Could not delete clip: ' + err.message, 'error');
-              }
+            function updateSummaryUI() {
+                const [w, h] = resolutionSelect.value.split('x');
+                const mbps = Number(bitrateSlider.value);
+                bitrateValue.textContent = `${mbps} Mbps`;
+                // Estimate MB per minute: (Mbps * 60 seconds) / 8 bits per byte
+                const estMB = Math.round((mbps * 60) / 8);
+                estSizePerMin.textContent = `~${estMB} MB / min`;
+                targetSummary.textContent = `${w}×${h} • ${selectedFps} FPS • ${mbps} Mbps`;
+            }
+
+            function formatTime(totalSeconds) {
+                const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+                const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+                const secs = String(totalSeconds % 60).padStart(2, '0');
+                return `${hrs}:${mins}:${secs}`;
+            }
+
+            function startTimer() {
+                stopTimer();
+                timerInterval = setInterval(() => {
+                    secondsElapsed++;
+                    elapsedTimer.textContent = formatTime(secondsElapsed);
+                }, 1000);
+            }
+
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }
+
+            function setControlsDisabledDuringRecording(isRecording) {
+                resolutionSelect.disabled = isRecording;
+                bitrateSlider.disabled = isRecording;
+                systemAudioToggle.disabled = isRecording;
+                micAudioToggle.disabled = isRecording;
+                fpsButtons.forEach(btn => btn.disabled = isRecording);
+            }
+
+            // --- Event Listeners for Settings ---
+            resolutionSelect.addEventListener('change', updateSummaryUI);
+            bitrateSlider.addEventListener('input', updateSummaryUI);
+
+            fpsButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedFps = Number(btn.dataset.fps);
+                    fpsButtons.forEach(b => {
+                        b.className = 'fps-btn py-2.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200';
+                    });
+                    btn.className = 'fps-btn py-2.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-indigo-600/15 border-indigo-500 text-indigo-300';
+                    updateSummaryUI();
+                });
             });
 
-            clipsList.appendChild(row);
-          });
-        } catch (err) {
-          console.error('Failed to load clips list:', err);
-        }
-      }
+            // Initialize summary text
+            updateSummaryUI();
 
-      clearAllClipsBtn.addEventListener('click', async () => {
-        try {
-          await clearAllClipRecords();
-          await renderClipsList();
-          showMessage('All recorded clips cleared from local storage.', 'warning');
-        } catch (err) {
-          showMessage('Could not clear clips: ' + err.message, 'error');
-        }
-      });
+            // --- Start Recording Logic ---
+            startBtn.addEventListener('click', async () => {
+                statusBanner.classList.add('hidden');
 
-      // ---------- Stream Cleanup ----------
-      function cleanupTracks() {
-        if (displayStream) {
-          displayStream.getTracks().forEach((t) => t.stop());
-          displayStream = null;
-        }
-        if (micStream) {
-          micStream.getTracks().forEach((t) => t.stop());
-          micStream = null;
-        }
-        if (audioContext && audioContext.state !== 'closed') {
-          audioContext.close().catch(() => {});
-          audioContext = null;
-        }
-      }
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+                    showBanner('Screen capture is not supported in this browser or restricted preview iframe. Open the file directly via GitHub Pages or Chrome/Edge.', 'error');
+                    return;
+                }
 
-      // ---------- Start Recording ----------
-      async function startRecording() {
-        hideMessage();
+                const [width, height] = resolutionSelect.value.split('x').map(Number);
+                const videoBitsPerSecond = Number(bitrateSlider.value) * 1_000_000;
 
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-          showMessage('Your browser does not support screen recording (getDisplayMedia). Please use Microsoft Edge or Chrome on Windows.', 'error');
-          return;
-        }
+                try {
+                    // Request screen/window capture with explicit 2K/1080p/720p & FPS constraints
+                    const displayStream = await navigator.mediaDevices.getDisplayMedia({
+                        video: {
+                            width: { ideal: width },
+                            height: { ideal: height },
+                            frameRate: { ideal: selectedFps, max: selectedFps }
+                        },
+                        audio: systemAudioToggle.checked
+                    });
 
-        try {
-          // 1. Request Screen + System Audio with ideal FPS (no hard min/max caps)
-          displayStream = await navigator.mediaDevices.getDisplayMedia({
-            video: {
-              frameRate: { ideal: selectedFPS }
-            },
-            audio: true
-          });
-        } catch (err) {
-          if (err.name === 'NotAllowedError') {
-            showMessage('Screen share cancelled. Click Start Recording when you are ready.', 'warning');
-          } else {
-            showMessage('Could not start screen capture: ' + err.message, 'error');
-          }
-          cleanupTracks();
-          return;
-        }
+                    // Combine microphone audio if user enabled it
+                    const tracks = [...displayStream.getVideoTracks()];
+                    const systemAudioTracks = displayStream.getAudioTracks();
+                    if (systemAudioTracks.length > 0) {
+                        tracks.push(...systemAudioTracks);
+                    }
 
-        const hasSystemAudio = displayStream.getAudioTracks().length > 0;
-        if (!hasSystemAudio) {
-          showMessage('No system audio track detected. Make sure "Share system audio" is checked in the Edge/Windows prompt if you want in-game sound.', 'warning');
-        }
+                    if (micAudioToggle.checked) {
+                        try {
+                            micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                            tracks.push(...micStream.getAudioTracks());
+                        } catch (micErr) {
+                            showBanner('Microphone access was denied; recording will continue without mic audio.', 'warning');
+                        }
+                    }
 
-        // 2. Optionally Request & Mix Microphone via Web Audio API
-        let finalStream = displayStream;
-        const wantMic = micToggle.checked;
+                    activeStream = new MediaStream(tracks);
 
-        if (wantMic) {
-          try {
-            micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          } catch (err) {
-            showMessage('Microphone permission denied or unavailable. Continuing with system audio only.', 'warning');
-            micStream = null;
-          }
-        }
+                    // Attach live preview
+                    livePreview.srcObject = activeStream;
+                    livePreview.classList.remove('hidden');
+                    previewPlaceholder.classList.add('hidden');
+                    liveBadge.classList.remove('hidden');
+                    liveDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse';
+                    liveText.textContent = 'REC';
 
-        if (micStream && micStream.getAudioTracks().length > 0) {
-          try {
-            audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            const dest = audioContext.createMediaStreamDestination();
+                    // Reset previous recording data
+                    recordedChunks = [];
+                    totalBytesRecorded = 0;
+                    secondsElapsed = 0;
+                    elapsedTimer.textContent = '00:00:00';
+                    recordedSizeEl.textContent = '0.00 MB';
+                    if (downloadUrl) {
+                        URL.revokeObjectURL(downloadUrl);
+                        downloadUrl = null;
+                    }
 
-            if (hasSystemAudio) {
-              const sysSource = audioContext.createMediaStreamSource(
-                new MediaStream(displayStream.getAudioTracks())
-              );
-              sysSource.connect(dest);
-            }
+                    // Configure MediaRecorder with locked bitrate
+                    const recorderOptions = {
+                        videoBitsPerSecond: videoBitsPerSecond
+                    };
+                    if (selectedMimeType) {
+                        recorderOptions.mimeType = selectedMimeType;
+                    }
 
-            const micSource = audioContext.createMediaStreamSource(micStream);
-            micSource.connect(dest);
+                    mediaRecorder = new MediaRecorder(activeStream, recorderOptions);
 
-            finalStream = new MediaStream([
-              ...displayStream.getVideoTracks(),
-              ...dest.stream.getAudioTracks()
-            ]);
-          } catch (err) {
-            showMessage('Could not mix microphone audio: ' + err.message + '. Falling back to screen stream.', 'warning');
-            finalStream = displayStream;
-          }
-        }
+                    // Collect data every 1 second so live file size updates smoothly
+                    mediaRecorder.ondataavailable = (event) => {
+                        if (event.data && event.data.size > 0) {
+                            recordedChunks.push(event.data);
+                            totalBytesRecorded += event.data.size;
+                            const mb = (totalBytesRecorded / (1024 * 1024)).toFixed(2);
+                            recordedSizeEl.textContent = `${mb} MB`;
+                        }
+                    };
 
-        // 3. Clear previous IndexedDB chunks for a clean session
-        try {
-          await clearChunks();
-        } catch (err) {
-          showMessage('IndexedDB error while preparing storage: ' + err.message, 'error');
-          cleanupTracks();
-          return;
-        }
+                    mediaRecorder.onstop = () => {
+                        finalizeRecording();
+                    };
 
-        totalBytes = 0;
-        sizeDisplay.textContent = '0.00 MB';
+                    // Handle user clicking browser's native "Stop sharing" button
+                    displayStream.getVideoTracks()[0].addEventListener('ended', () => {
+                        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                            mediaRecorder.stop();
+                        }
+                    });
 
-        // 4. Initialize MediaRecorder
-        const options = activeMimeType ? { mimeType: activeMimeType } : {};
-        try {
-          mediaRecorder = new MediaRecorder(finalStream, options);
-        } catch (err) {
-          showMessage('Failed to initialize MediaRecorder: ' + err.message, 'error');
-          cleanupTracks();
-          return;
-        }
+                    mediaRecorder.start(1000);
+                    startTimer();
 
-        // Queue IndexedDB writes sequentially
-        let writeQueue = Promise.resolve();
+                    // Update UI state
+                    recorderState.textContent = 'Recording';
+                    statusDot.className = 'w-3 h-3 rounded-full bg-red-500 animate-pulse';
+                    startBtn.disabled = true;
+                    pauseBtn.disabled = false;
+                    stopBtn.disabled = false;
+                    downloadBtn.disabled = true;
+                    pauseBtnText.textContent = 'Pause';
+                    setControlsDisabledDuringRecording(true);
 
-        mediaRecorder.ondataavailable = (event) => {
-          if (event.data && event.data.size > 0) {
-            totalBytes += event.data.size;
-            sizeDisplay.textContent = formatMB(totalBytes);
-            writeQueue = writeQueue.then(() => saveChunk(event.data)).catch((err) => {
-              console.error('IndexedDB chunk write failed:', err);
+                } catch (err) {
+                    if (err.name === 'NotAllowedError') {
+                        showBanner('Screen capture was canceled or permission was denied.', 'warning');
+                    } else {
+                        showBanner(`Could not start recording: ${err.message || 'Unknown error'}`, 'error');
+                    }
+                }
             });
-          }
-        };
 
-        mediaRecorder.onstop = async () => {
-          stopTimer();
-          setStatus('saving', 'SAVING CLIP...');
-          startBtn.disabled = true;
-          stopBtn.disabled = true;
+            // --- Pause / Resume Logic ---
+            pauseBtn.addEventListener('click', () => {
+                if (!mediaRecorder) return;
 
-          // Wait for pending chunk writes to finish
-          await writeQueue;
-
-          try {
-            const chunks = await getAllChunks();
-            if (!chunks.length) {
-              setStatus('idle', 'READY TO RECORD');
-              showMessage('Recording stopped, but no video data was captured.', 'warning');
-              cleanupTracks();
-              startBtn.disabled = false;
-              return;
-            }
-
-            const blobType = activeMimeType || 'video/webm';
-            const finalBlob = new Blob(chunks, { type: blobType });
-
-            if (lastBlobUrl) {
-              URL.revokeObjectURL(lastBlobUrl);
-            }
-            lastBlobUrl = URL.createObjectURL(finalBlob);
-
-            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-            lastFilename = `GameRec-${timestamp}.webm`;
-
-            const durationStr = timerDisplay.textContent || '00:00';
-            await saveClipRecord({
-              name: lastFilename,
-              blob: finalBlob,
-              size: finalBlob.size,
-              duration: durationStr,
-              createdAt: Date.now()
+                if (mediaRecorder.state === 'recording') {
+                    mediaRecorder.pause();
+                    stopTimer();
+                    recorderState.textContent = 'Paused';
+                    statusDot.className = 'w-3 h-3 rounded-full bg-amber-400';
+                    liveDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                    liveText.textContent = 'PAUSED';
+                    pauseBtnText.textContent = 'Resume';
+                } else if (mediaRecorder.state === 'paused') {
+                    mediaRecorder.resume();
+                    startTimer();
+                    recorderState.textContent = 'Recording';
+                    statusDot.className = 'w-3 h-3 rounded-full bg-red-500 animate-pulse';
+                    liveDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse';
+                    liveText.textContent = 'REC';
+                    pauseBtnText.textContent = 'Pause';
+                }
             });
-            await renderClipsList();
-            await clearChunks();
 
-            sizeDisplay.textContent = formatMB(finalBlob.size);
-            downloadBtn.disabled = false;
-            downloadBtnText.textContent = `DOWNLOAD LAST CLIP (${formatMB(finalBlob.size)})`;
+            // --- Stop Recording Logic ---
+            stopBtn.addEventListener('click', () => {
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                }
+            });
 
-            setStatus('done', 'CLIP READY');
+            function finalizeRecording() {
+                stopTimer();
 
-            if (autoDownloadToggle.checked) {
-              triggerDownload(lastBlobUrl, lastFilename);
-              showMessage(`Saved "${lastFilename}" (${formatMB(finalBlob.size)}) — download started.`, 'success');
-            } else {
-              showMessage(`Recording saved to Current Recorded Videos (${formatMB(finalBlob.size)}). Click Save or Delete below.`, 'success');
+                // Stop all active tracks to release screen/mic indicators
+                if (activeStream) {
+                    activeStream.getTracks().forEach(track => track.stop());
+                    activeStream = null;
+                }
+                if (micStream) {
+                    micStream.getTracks().forEach(track => track.stop());
+                    micStream = null;
+                }
+
+                livePreview.srcObject = null;
+                livePreview.classList.add('hidden');
+                previewPlaceholder.classList.remove('hidden');
+                liveBadge.classList.add('hidden');
+
+                // Build downloadable Blob
+                const blob = new Blob(recordedChunks, { type: selectedMimeType || 'video/webm' });
+                downloadUrl = URL.createObjectURL(blob);
+
+                recorderState.textContent = 'Ready to Download';
+                statusDot.className = 'w-3 h-3 rounded-full bg-emerald-500';
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                stopBtn.disabled = true;
+                downloadBtn.disabled = false;
+                pauseBtnText.textContent = 'Pause';
+                setControlsDisabledDuringRecording(false);
+
+                const finalMb = (blob.size / (1024 * 1024)).toFixed(2);
+                recordedSizeEl.textContent = `${finalMb} MB`;
+                showBanner(`Recording complete (${finalMb} MB). Click Download to save your video.`, 'success');
             }
-          } catch (err) {
-            showMessage('Failed to assemble recording from IndexedDB: ' + err.message, 'error');
-            setStatus('idle', 'READY TO RECORD');
-          } finally {
-            cleanupTracks();
-            startBtn.disabled = false;
-            stopBtn.disabled = true;
-            micToggle.disabled = false;
-            fpsButtons.forEach((b) => (b.disabled = false));
-          }
-        };
 
-        // Handle user clicking browser's native "Stop sharing" button
-        const videoTrack = displayStream.getVideoTracks()[0];
-        if (videoTrack) {
-          videoTrack.addEventListener('ended', () => {
-            if (mediaRecorder && mediaRecorder.state === 'recording') {
-              mediaRecorder.stop();
-            }
-          });
-        }
-
-        // 5. Start recording with 1000ms timeslice
-        mediaRecorder.start(1000);
-        startTimer();
-        setStatus('recording', 'RECORDING...');
-        startBtn.disabled = true;
-        stopBtn.disabled = false;
-        micToggle.disabled = true;
-        fpsButtons.forEach((b) => (b.disabled = true));
-      }
-
-      function stopRecording() {
-        if (mediaRecorder && mediaRecorder.state === 'recording') {
-          mediaRecorder.stop();
-        }
-      }
-
-      startBtn.addEventListener('click', startRecording);
-      stopBtn.addEventListener('click', stopRecording);
-
-      // Load any previously saved clips on startup
-      renderClipsList();
-    })();
-  </script>
+            // --- Download Recording Logic ---
+            downloadBtn.addEventListener('click', () => {
+                if (!downloadUrl) return;
+                const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = `apexrec-gaming-${timestamp}.webm`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+        })();
+    </script>
 </body>
 </html>
